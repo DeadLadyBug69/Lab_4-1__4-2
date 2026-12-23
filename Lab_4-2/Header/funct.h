@@ -1,63 +1,98 @@
+/**
+ * @file funct.h
+ * @brief Заголовний файл з оголошенням функцій для роботи з двовимірними динамічними матрицями (ЛР 4.2, Варіант 13).
+ */
+
 #ifndef FUNCT_H
 #define FUNCT_H
 
 /**
- * @brief Заповнює масив A значеннями за формулою: A[j] = Size - (j + 1).
+ * @brief Виділяє динамічну пам'ять для двовимірної матриці.
  * 
- * @param A Вказівник на динамічний масив типу unsigned int.
- * @param Size Розмір масиву.
+ * @param rows Кількість рядків.
+ * @param cols Кількість стовпців.
+ * @return int** Вказівник на виділену матрицю.
  */
-void fill_int_array(unsigned int *A, unsigned int Size);
+int **memory_allocation(int rows, int cols);
 
 /**
- * @brief Заповнює масив B значеннями за формулою: B[j] = 5.0 * j + 5.0.
+ * @brief Звільняє динамічну пам'ять, виділену під матрицю.
  * 
- * @param B Вказівник на динамічний масив типу float.
- * @param Size Розмір масиву.
+ * @param matrix Вказівник на матрицю.
+ * @param rows   Кількість рядків.
  */
-void fill_float_array(float *B, unsigned int Size);
+void clear_memory(int **matrix, int rows);
 
 /**
- * @brief Виводить масив A у консоль.
+ * @brief Заповнює матрицю обраним способом (клавіатура, рандом або формула i + j).
  * 
- * @param A Вказівник на константний масив типу unsigned int.
- * @param Size Розмір масиву.
+ * @param matrix Вказівник на матрицю.
+ * @param rows   Кількість рядків.
+ * @param cols   Кількість стовпців.
+ * @param mode   Спосіб заповнення (1 - клавіатура, 2 - рандом, 3 - формула).
  */
-void print_int_array(const unsigned int *A, unsigned int Size);
+void fill_matrix(int **matrix, int rows, int cols, int mode);
 
 /**
- * @brief Виводить масив B у консоль.
+ * @brief Виводить матрицю у консоль із вирівнюванням стовпців.
  * 
- * @param B Вказівник на константний масив типу float.
- * @param Size Розмір масиву.
+ * @param matrix Вказівник на матрицю.
+ * @param rows   Кількість рядків.
+ * @param cols   Кількість стовпців.
+ * @param name   Назва матриці для заголовка.
  */
-void print_float_array(const float *B, unsigned int Size);
+void print_matrix(int **matrix, int rows, int cols, const char *name);
 
 /**
- * @brief Обчислює середнє значення елементів масиву A.
+ * @brief Знаходить максимальний та мінімальний елементи матриці A вище головної діагоналі (Варіант 13).
  * 
- * @param A Вказівник на константний масив типу unsigned int.
- * @param Size Розмір масиву.
- * @return Середнє значення елементів масиву.
+ * @param A     Квадратна матриця A.
+ * @param n_a   Розмірність матриці A.
+ * @param max_a Вказівник для збереження максимуму.
+ * @param min_a Вказівник для збереження мінімуму.
  */
-double mean_value(const unsigned int *A, unsigned int Size);
+void max_min(int **A, int n_a, int *max_a, int *min_a);
 
 /**
- * @brief Знаходить мінімальне значення в масиві A.
+ * @brief Транспонує матрицю B.
  * 
- * @param A Вказівник на константний масив типу unsigned int.
- * @param Size Розмір масиву.
- * @return Мінімальне значення.
+ * @param B   Початкова матриця B розміром n_b x m_b.
+ * @param n_b Кількість рядків матриці B.
+ * @param m_b Кількість стовпців матриці B.
+ * @return int** Нова транспонована матриця розміром m_b x n_b.
  */
-unsigned int find_min(const unsigned int *A, unsigned int Size);
+int **transpose_b(int **B, int n_b, int m_b);
 
 /**
- * @brief Знаходить максимальне значення в масиві B.
+ * @brief Обчислює матричний добуток C = A * B.
  * 
- * @param B Вказівник на константний масив типу float.
- * @param Size Розмір масиву.
- * @return Максимальне значення.
+ * @param B   Матриця B.
+ * @param n_b Кількість рядків B.
+ * @param m_b Кількість стовпців B.
+ * @param A   Квадратна матриця A.
+ * @param n_a Розмірність матриці A.
+ * @return int** Матриця-результат C розміром n_a x m_b.
  */
-float find_max(const float *B, unsigned int Size);
+int **mult_a_b(int **B, int n_b, int m_b, int **A, int n_a);
+
+/**
+ * @brief Сортує за зростанням усю матрицю A (якщо row == -1) або обраний рядок (якщо row >= 0).
+ * 
+ * @param A   Матриця A.
+ * @param n_a Розмірність матриці A.
+ * @param row Індекс рядка (0..n_a-1) або -1 для сортування всієї матриці.
+ */
+void sort_matrix(int **A, int n_a, int row);
+
+/**
+ * @brief Виводить суму елементів кожного рядка матриці A та кожного стовпця матриці B.
+ * 
+ * @param A   Матриця A.
+ * @param n_a Розмірність A.
+ * @param B   Матриця B.
+ * @param n_b Кількість рядків B.
+ * @param m_b Кількість стовпців B.
+ */
+void print_sums(int **A, int n_a, int **B, int n_b, int m_b);
 
 #endif // FUNCT_H
