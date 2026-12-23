@@ -1,65 +1,144 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "funct.h"
 
-// Функція для заповнення масиву A
-void fill_int_array(unsigned int *A, unsigned int Size) {
-    for (unsigned int j = 0; j < Size; j++) {
-        A[j] = Size - (j + 1);
+int **memory_allocation(int rows, int cols) {
+    int **matrix = (int **)malloc(rows * sizeof(int *));
+    if (matrix == NULL) return NULL;
+
+    for (int i = 0; i < rows; i++) {
+        matrix[i] = (int *)malloc(cols * sizeof(int));
+        if (matrix[i] == NULL) {
+            clear_memory(matrix, i);
+            return NULL;
+        }
+    }
+    return matrix;
+}
+
+void clear_memory(int **matrix, int rows) {
+    for (int i = 0; i < rows; i++) {
+        free(matrix[i]);
+    }
+    free(matrix);
+}
+
+void fill_matrix(int **matrix, int rows, int cols, int mode) {
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            if (mode == 1) {
+                printf("Елемент [%d][%d] = ", i, j);
+                scanf("%d", &matrix[i][j]);
+            } else if (mode == 2) {
+                matrix[i][j] = rand() % 21; // Випадкові числа від 0 до 20
+            } else {
+                matrix[i][j] = i + j;       // Формула A[i][j] = i + j
+            }
+        }
     }
 }
 
-// Функція для заповнення масиву B
-void fill_float_array(float *B, unsigned int Size) {
-    for (unsigned int j = 0; j < Size; j++) {
-        B[j] = 5.0f * j + 5.0f;
-    }
-}
-
-// Функція для виведення масиву A
-void print_int_array(const unsigned int *A, unsigned int Size) {
-    printf("\nМасив A (unsigned int):\n");
-    for (unsigned int j = 0; j < Size; j++) {
-        printf("%5u", A[j]);
+void print_matrix(int **matrix, int rows, int cols, const char *name) {
+    printf("\nМатриця %s (%dx%d):\n", name, rows, cols);
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            printf("%5d", matrix[i][j]);
+        }
+        printf("\n");
     }
     printf("\n");
 }
 
-// Функція для виведення масиву B
-void print_float_array(const float *B, unsigned int Size) {
-    printf("\nМасив B (float):\n");
-    for (unsigned int j = 0; j < Size; j++) {
-        printf("%7.2f", B[j]);
-    }
-    printf("\n\n");
-}
+void max_min(int **A, int n_a, int *max_a, int *min_a) {
+    *max_a = A[0][1];
+    *min_a = A[0][1];
 
-// Функція пошуку середнього значення в масиві A
-double mean_value(const unsigned int *A, unsigned int Size) {
-    double sum = 0.0;
-    for (unsigned int j = 0; j < Size; j++) {
-        sum += A[j];
-    }
-    return sum / Size;
-}
-
-// Функція пошуку мінімального значення в масиві A
-unsigned int find_min(const unsigned int *A, unsigned int Size) {
-    unsigned int min = A[0];
-    for (unsigned int j = 1; j < Size; j++) {
-        if (A[j] < min) {
-            min = A[j];
+    // Шукаємо вище головної діагоналі (j > i)
+    for (int i = 0; i < n_a; i++) {
+        for (int j = i + 1; j < n_a; j++) {
+            if (A[i][j] > *max_a) {
+                *max_a = A[i][j];
+            }
+            if (A[i][j] < *min_a) {
+                *min_a = A[i][j];
+            }
         }
     }
-    return min;
 }
 
-// Функція пошуку максимального значення в масиві B
-float find_max(const float *B, unsigned int Size) {
-    float max = B[0];
-    for (unsigned int j = 1; j < Size; j++) {
-        if (B[j] > max) {
-            max = B[j];
+int **transpose_b(int **B, int n_b, int m_b) {
+    int **B_T = memory_allocation(m_b, n_b);
+    if (B_T == NULL) return NULL;
+
+    for (int i = 0; i < n_b; i++) {
+        for (int j = 0; j < m_b; j++) {
+            B_T[j][i] = B[i][j];
         }
     }
-    return max;
+    return B_T;
+}
+
+int **mult_a_b(int **B, int n_b, int m_b, int **A, int n_a) {
+    if (n_a != n_b) return NULL;
+
+    int **C = memory_allocation(n_a, m_b);
+    if (C == NULL) return NULL;
+
+    for (int i = 0; i < n_a; i++) {
+        for (int j = 0; j < m_b; j++) {
+            C[i][j] = 0;
+            for (int k = 0; k < n_a; k++) {
+                C[i][j] += A[i][k] * B[k][j];
+            }
+        }
+    }
+    return C;
+}
+
+void sort_matrix(int **A, int n_a, int row) {
+    if (row == -1) {
+        int total = n_a * n_a;
+        for (int i = 0; i < total - 1; i++) {
+            for (int j = 0; j < total - i - 1; j++) {
+                int r1 = j / n_a, c1 = j % n_a;
+                int r2 = (j + 1) / n_a, c2 = (j + 1) % n_a;
+                if (A[r1][c1] > A[r2][c2]) {
+                    int temp = A[r1][c1];
+                    A[r1][c1] = A[r2][c2];
+                    A[r2][c2] = temp;
+                }
+            }
+        }
+    } else {
+        for (int i = 0; i < n_a - 1; i++) {
+            for (int j = 0; j < n_a - i - 1; j++) {
+                if (A[row][j] > A[row][j + 1]) {
+                    int temp = A[row][j];
+                    A[row][j] = A[row][j + 1];
+                    A[row][j + 1] = temp;
+                }
+            }
+        }
+    }
+}
+
+void print_sums(int **A, int n_a, int **B, int n_b, int m_b) {
+    printf("\nСуми елементів рядків матриці A:\n");
+    for (int i = 0; i < n_a; i++) {
+        int sum = 0;
+        for (int j = 0; j < n_a; j++) {
+            sum += A[i][j];
+        }
+        printf("Рядок %2d: %d\n", i, sum);
+    }
+
+    printf("\nСуми елементів стовпців матриці B:\n");
+    for (int j = 0; j < m_b; j++) {
+        int sum = 0;
+        for (int i = 0; i < n_b; i++) {
+            sum += B[i][j];
+        }
+        printf("Стовпець %2d: %d\n", j, sum);
+    }
+    printf("\n");
 }
